@@ -3,6 +3,7 @@ mod format;
 
 use clap::Parser;
 use cli::Args;
+use color_eyre::eyre::eyre;
 use format::format_steam;
 use serenity::{
     all::{MessageFlags, Timestamp},
@@ -30,7 +31,7 @@ async fn main() -> color_eyre::Result<()> {
     } else if let Ok(path) = env::var("WEBHOOK_URL_FILE") {
         fs::read_to_string(path)?
     } else {
-        panic!("No webhook URL provided");
+        return Err(eyre!("No webhook URL provided"));
     };
     let role_id = std::env::var("ROLE_ID")
         .ok()

@@ -43,12 +43,22 @@ const HEROES: &[&str] = &[
     "Yamato",
 ];
 
+// Based on https://steamcommunity.com/comment/Recommendation/formattinghelp
+// TODO:
+// - noparse
 pub fn format_steam(contents: impl Into<String>) -> String {
-    let link_re = Regex::new(r#"\[url=(.*?)\](.*)\[/url\]"#).unwrap();
-    let image_re = Regex::new(r#"\[img.*\[/img\]"#).unwrap();
     let mut contents = contents.into();
 
-    contents = image_re.replace_all(&contents, "").into_owned();
+    let link_re = Regex::new(r"\[url=(.*?)\](.*)\[/url\]").unwrap();
+
+    let image_re = Regex::new(r"\[img.*\[/img\]").unwrap();
+
+    let quote_re = Regex::new(r"(?s)\[quote=.*?\](.*)\[/quote\]").unwrap();
+
+    let list_re = Regex::new(r"(?s)\[list\](.*)\[/list\]").unwrap();
+
+    let olist_re = Regex::new(r"(?s)\[olist\](.*)\[/olist\]").unwrap();
+
     contents = link_re
         .replace_all(&contents, |caps: &Captures| {
             let url = caps.get(1).unwrap().as_str();
@@ -60,12 +70,51 @@ pub fn format_steam(contents: impl Into<String>) -> String {
             }
         })
         .into_owned();
-    contents = AhoCorasick::new(["[p]", "[/p]", "[b]", "[/b]", "[u]", "[/u]", "[i]", "[/i]"])
-        .unwrap()
-        .replace_all(
-            &contents,
-            ["", "\n", "**", "**", "__", "__", "_", "_"].as_slice(),
-        );
+    contents = image_re.replace_all(&contents, "").into_owned();
+    contents = quote_re
+        .replace_all(&contents, |caps: &Captures| {
+            let text = caps[1].replace("\n", "\n> ");
+            format!("> {text}")
+        })
+        .into_owned();
+    contents = list_re
+        .replace_all(&contents, |caps: &Captures| caps[1].replace("[*]", "-"))
+        .into_owned();
+    contents = olist_re
+        .replace_all(&contents, |caps: &Captures| caps[1].replace("[*]", "1."))
+        .into_owned();
+
+    contents = AhoCorasick::new([
+        "[h1]",
+        "[/h1]",
+        "[h2]",
+        "[/h2]",
+        "[h3]",
+        "[/h3]",
+        "[b]",
+        "[/b]",
+        "[u]",
+        "[/u]",
+        "[i]",
+        "[/i]",
+        "[strike]",
+        "[/strike]",
+        "[spoiler]",
+        "[/spoiler]",
+        "[code]",
+        "[/code]",
+        "[hr]",
+        "[/hr]",
+    ])
+    .unwrap()
+    .replace_all(
+        &contents,
+        [
+            "# ", "", "## ", "", "### ", "", "**", "**", "__", "__", "_", "_", "~~", "~~", "||",
+            "||", "```", "```", "", "",
+        ]
+        .as_slice(),
+    );
 
     format_inner(&contents)
 }
