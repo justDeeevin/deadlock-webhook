@@ -1,11 +1,13 @@
 use aho_corasick::AhoCorasick;
 use regex::{Captures, Regex};
+use std::borrow::Cow;
 
 // Based on https://steamcommunity.com/comment/Recommendation/formattinghelp
 // TODO:
 // - noparse
 pub fn format_steam(contents: impl Into<String>) -> String {
-    let mut contents = contents.into();
+    let contents = contents.into();
+    let out = Cow::Borrowed(contents.as_str());
 
     let link_re = Regex::new(r"\[url=(.*?)\](.*)\[/url\]").unwrap();
 
@@ -17,32 +19,25 @@ pub fn format_steam(contents: impl Into<String>) -> String {
 
     let olist_re = Regex::new(r"(?s)\[olist\](.*)\[/olist\]").unwrap();
 
-    contents = link_re
-        .replace_all(&contents, |caps: &Captures| {
-            let url = caps.get(1).unwrap().as_str();
-            let text = caps.get(2).unwrap().as_str();
-            if text == url {
-                url.to_string()
-            } else {
-                format!("[{text}]({url})")
-            }
-        })
-        .into_owned();
-    contents = image_re.replace_all(&contents, "").into_owned();
-    contents = quote_re
-        .replace_all(&contents, |caps: &Captures| {
-            let text = caps[1].replace("\n", "\n> ");
-            format!("> {text}")
-        })
-        .into_owned();
-    contents = list_re
-        .replace_all(&contents, |caps: &Captures| caps[1].replace("[*]", "-"))
-        .into_owned();
-    contents = olist_re
-        .replace_all(&contents, |caps: &Captures| caps[1].replace("[*]", "1."))
-        .into_owned();
 
-    contents = AhoCorasick::new([
+    let out = link_re.replace_all(&out, |caps: &Captures| {
+        let url = caps.get(1).unwrap().as_str();
+        let text = caps.get(2).unwrap().as_str();
+        if text == url {
+            url.to_string()
+        } else {
+            format!("[{text}]({url})")
+        }
+    });
+    let out = image_re.replace_all(&out, "");
+    let out = quote_re.replace_all(&out, |caps: &Captures| {
+        let text = caps[1].replace("\n", "\n> ");
+        format!("> {text}")
+    });
+    let out = list_re.replace_all(&out, |caps: &Captures| caps[1].replace("[*]", "-"));
+    let out = olist_re.replace_all(&out, |caps: &Captures| caps[1].replace("[*]", "1."));
+
+    let out = AhoCorasick::new([
         "[h1]",
         "[/h1]",
         "[h2]",
@@ -68,7 +63,7 @@ pub fn format_steam(contents: impl Into<String>) -> String {
     ])
     .unwrap()
     .replace_all(
-        &contents,
+        &out,
         [
             "# ", "", "## ", "", "### ", "", "**", "**", "__", "__", "_", "_", "~~", "~~", "||",
             "||", "```", "```", "", "", "\n", "",
@@ -76,7 +71,7 @@ pub fn format_steam(contents: impl Into<String>) -> String {
         .as_slice(),
     );
 
-    format_inner(&contents)
+    format_inner(&out)
 }
 
 // TODO: more advanced formatting
