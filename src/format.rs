@@ -1,48 +1,6 @@
 use aho_corasick::AhoCorasick;
 use regex::{Captures, Regex};
 
-const HEROES: &[&str] = &[
-    "Abrams",
-    "Apollo",
-    "Bebop",
-    "Billy",
-    "Calico",
-    "Celeste",
-    "Doorman",
-    "Drifter",
-    "Dynamo",
-    "Graves",
-    "Grey Talon",
-    "Haze",
-    "Holliday",
-    "Infernus",
-    "Ivy",
-    "Kelvin",
-    "Lady Geist",
-    "Lash",
-    "McGinnis",
-    "Mina",
-    "Mirage",
-    "Mo & Krill",
-    "Paige",
-    "Paradox",
-    "Pocket",
-    "Rat King",
-    "Rem",
-    "Seven",
-    "Shiv",
-    "Silver",
-    "Sinclair",
-    "Venator",
-    "Victor",
-    "Vindicta",
-    "Viscous",
-    "Vyper",
-    "Warden",
-    "Wraith",
-    "Yamato",
-];
-
 // Based on https://steamcommunity.com/comment/Recommendation/formattinghelp
 // TODO:
 // - noparse
