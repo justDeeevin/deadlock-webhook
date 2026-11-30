@@ -1,10 +1,8 @@
 mod cli;
-mod format;
 
 use clap::Parser;
 use cli::Args;
 use color_eyre::eyre::eyre;
-use format::format_steam;
 use serenity::{
     all::{MessageFlags, Timestamp},
     builder::{CreateAllowedMentions, CreateEmbed, ExecuteWebhook},
@@ -62,8 +60,13 @@ async fn main() -> color_eyre::Result<()> {
         return Ok(());
     }
 
-    let content = format_steam(&latest.contents);
+    let content = deadlock_webhook::format_steam(&latest.contents);
     let content = content.trim();
+
+    if args.dry {
+        eprintln!("{content}");
+        return Ok(());
+    }
 
     let allowed_mentions = CreateAllowedMentions::new();
     let mut req = ExecuteWebhook::new()
@@ -98,10 +101,6 @@ async fn main() -> color_eyre::Result<()> {
                 .color(0xEFDEBF),
         )
     };
-
-    if args.dry {
-        return Ok(());
-    }
 
     fs::write(SAVE_PATH, latest.date.to_string())?;
 
