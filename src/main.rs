@@ -63,6 +63,7 @@ async fn main() -> color_eyre::Result<()> {
     }
 
     let content = format_steam(&latest.contents);
+    let content = content.trim();
 
     let allowed_mentions = CreateAllowedMentions::new();
     let mut req = ExecuteWebhook::new()
@@ -81,14 +82,14 @@ async fn main() -> color_eyre::Result<()> {
 
     let plain_message_prepend = format!("{mention} **[{}]({})**\n\n", latest.title, latest.url);
     req = if content.len() <= 2000 - plain_message_prepend.len() {
-        req.content(plain_message_prepend + &content)
+        req.content(plain_message_prepend + content)
             .flags(MessageFlags::SUPPRESS_EMBEDS)
     } else {
         req.content(mention).embed(
             CreateEmbed::new()
                 .title(latest.title)
                 .description(if content.len() <= 4096 {
-                    content
+                    content.into()
                 } else {
                     format!("{}…", &content[..4095])
                 })
