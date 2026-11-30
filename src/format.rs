@@ -63,13 +63,15 @@ pub fn format_steam(contents: impl Into<String>) -> String {
         "[/code]",
         "[hr]",
         "[/hr]",
+        "[p]",
+        "[/p]",
     ])
     .unwrap()
     .replace_all(
         &contents,
         [
             "# ", "", "## ", "", "### ", "", "**", "**", "__", "__", "_", "_", "~~", "~~", "||",
-            "||", "```", "```", "", "",
+            "||", "```", "```", "", "", "\n", "",
         ]
         .as_slice(),
     );
