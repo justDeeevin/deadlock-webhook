@@ -19,6 +19,7 @@ pub fn format_steam(contents: impl Into<String>) -> String {
 
     let olist_re = Regex::new(r"(?s)\[olist\](.*)\[/olist\]").unwrap();
 
+    let subitem_re = Regex::new(r"(-+)-").unwrap();
 
     let out = link_re.replace_all(&out, |caps: &Captures| {
         let url = caps.get(1).unwrap().as_str();
@@ -33,6 +34,9 @@ pub fn format_steam(contents: impl Into<String>) -> String {
     let out = quote_re.replace_all(&out, |caps: &Captures| {
         let text = caps[1].replace("\n", "\n> ");
         format!("> {text}")
+    });
+    let out = subitem_re.replace_all(&out, |caps: &Captures| {
+        format!("{}-", caps[1].replace('-', "  "))
     });
     let out = list_re.replace_all(&out, |caps: &Captures| caps[1].replace("[*]", "-"));
     let out = olist_re.replace_all(&out, |caps: &Captures| caps[1].replace("[*]", "1."));
