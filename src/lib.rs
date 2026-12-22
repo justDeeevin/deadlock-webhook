@@ -262,9 +262,9 @@ fn parse_node<'a>() -> impl Parser<'a, &'a str, Option<Node<'a>>> {
                     .to(WrapKind::Code)
                     .then(parse_nodes.clone())
                     .then_ignore(just("[/code]")),
-                just("[url=")
-                    .ignore_then(none_of(']').repeated().to_slice().map(WrapKind::Link))
-                    .then_ignore(just(']'))
+                just("[url=\"")
+                    .ignore_then(none_of('"').repeated().to_slice().map(WrapKind::Link))
+                    .then_ignore(just("\"]"))
                     .then(parse_nodes.clone())
                     .then_ignore(just("[/url]")),
             ))
